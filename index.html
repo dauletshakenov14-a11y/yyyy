@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Брейн-ринг: Н.В. Гоголь «Шинель»</title>
+    <style>
+        /* Общие стили и переменные */
+        :root {
+            --color-primary: #FF8C42; /* Оранжевый */
+            --color-secondary: #00B295; /* Зеленый */
+            --color-accent: #FFD23F; /* Желтый */
+            --color-text: #333;
+            --color-bg-light: #F4F7F6;
+            --color-bg-dark: #2C3E50;
+            --shadow-light: 0 4px 10px rgba(0, 0, 0, 0.1);
+            --shadow-medium: 0 8px 15px rgba(0, 0, 0, 0.2);
+            --border-radius: 12px;
+        }
+
+        body {
+            font-family: 'Inter', 'Arial', sans-serif;
+            background-color: var(--color-bg-light);
+            color: var(--color-text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            transition: background-color 0.5s ease;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-medium);
+            text-align: center;
+            transition: all 0.5s ease-in-out;
+            position: relative;
+            overflow: hidden; /* Для конфетти */
+        }
+
+        h1, h2 {
+            color: var(--color-primary);
+            margin-bottom: 20px;
+        }
+
+        /* Стиль кнопок (Общий) */
+        .btn {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: var(--border-radius);
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: var(--shadow-light);
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-medium);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+            box-shadow: var(--shadow-light);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-secondary);
+        }
+        
+        .btn-danger {
+            background-color: #E74C3C; /* Красный для сброса */
+        }
+        
+        .btn:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Стиль экранов */
+        .screen {
+            display: none;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Приветственный экран */
+        #welcome-screen label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            font-size: 1.1em;
+            text-align: left;
+        }
+
+        #welcome-screen input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            margin-top: 5px;
+            border: 2px solid #ddd;
+            border-radius: var(--border-radius);
+            box-sizing: border-box;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        #welcome-screen input[type="text"]:focus {
+            border-color: var(--color-secondary);
+            outline: none;
+        }
+        
+        .team-input-group {
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        /* Игровой экран */
+        .turn-info {
+            background-color: var(--color-accent);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-light);
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { transform: scale(1); box-shadow: 0 0 10px rgba(255, 210, 63, 0.7); }
+            to { transform: scale(1.02); box-shadow: 0 0 20px rgba(255, 210, 63, 1); }
+        }
+
+        .scores-list {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .score-item {
+            padding: 10px 20px;
+            background-color: var(--color-bg-light);
+            border-radius: var(--border-radius);
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+            min-width: 120px;
+        }
+
+        .score-item.active-team {
+             border: 2px solid var(--color-primary);
+             font-weight: bold;
+        }
+
+        .level-selection {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .level-btn {
+            background-color: #eee;
+            color: var(--color-text);
+            border: 2px solid var(--color-primary);
+            padding: 20px;
+            min-width: 250px;
+            flex-grow: 1;
+            box-sizing: border-box;
+            font-size: 1.2em;
+        }
+
+        .level-btn.easy { background-color: #E6F7F0; border-color: var(--color-secondary); color: var(--color-secondary); }
+        .level-btn.medium { background-color: #FFF8E1; border-color: var(--color-accent); color: #D4AC0D; }
+        .level-btn.hard { background-color: #FBE6E6; border-color: #E74C3C; color: #E74C3C; }
+        .level-btn.easy:hover { background-color: var(--color-secondary); color: white; }
+        .level-btn.medium:hover { background-color: var(--color-accent); color: var(--color-text); }
+        .level-btn.hard:hover { background-color: #E74C3C; color: white; }
+
+        .question-container {
+            background-color: #fff;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-medium);
+            margin-top: 20px;
+            display: none;
+            text-align: left;
+        }
+        
+        .question-container.active { display: block; }
+
+        .question-text {
+            font-size: 1.4em;
+            font-weight: 500;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: var(--color-bg-light);
+            color: var(--color-text);
+            border: 2px solid #ddd;
+            padding: 15px;
+            text-align: left;
+            font-size: 1em;
+            transition: all 0.2s;
+            white-space: normal;
+            line-height: 1.3;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--color-primary);
+            background-color: #FFECE3;
+        }
+
+        .option-btn.correct {
+            background-color: #A9DFBF; /* Светло-зеленый */
+            border-color: var(--color-secondary);
+            color: var(--color-text);
+            font-weight: bold;
+            animation: flashGreen 0.5s;
+        }
+
+        .option-btn.wrong {
+            background-color: #FADBD8; /* Светло-красный */
+            border-color: #E74C3C;
+            color: var(--color-text);
+            animation: flashRed 0.5s;
+        }
+        
+        @keyframes flashGreen { from { box-shadow: 0 0 10px var(--color-secondary); } to { box-shadow: none; } }
+        @keyframes flashRed { from { box-shadow: 0 0 10px #E74C3C; } to { box-shadow: none; } }
+
+
+        /* Экран результатов */
+        .final-message {
+            font-size: 2em;
+            font-weight: bold;
+            margin-top: 20px;
+            margin-bottom: 30px;
+            color: var(--color-secondary);
+        }
+
+        #final-scores li {
+            list-style: none;
+            background-color: var(--color-accent);
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: var(--border-radius);
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2em;
+            box-shadow: var(--shadow-light);
+        }
+
+        #final-scores {
+            padding: 0;
+            max-width: 400px;
+            margin: 0 auto 30px;
+        }
+
+        /* Конфетти (Pure JS/CSS) */
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: var(--color);
+            top: var(--top);
+            left: var(--left);
+            opacity: 0;
+            transform: rotate(var(--rotate)) scale(var(--scale));
+            animation: fall 3s ease-out forwards;
+            border-radius: 2px;
+            z-index: 1000;
+        }
+
+        @keyframes fall {
+            0% { opacity: 1; transform: translateY(0) rotate(var(--rotate)) scale(var(--scale)); }
+            100% { opacity: 0; transform: translateY(500px) rotate(calc(var(--rotate) + 720deg)) scale(var(--scale)); }
+        }
+
+        /* Responsive adjustments (Адаптивный дизайн) */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .container { padding: 20px; }
+            
+            .team-input-group {
+                grid-template-columns: 1fr;
+            }
+
+            .scores-list {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .level-btn {
+                min-width: unset;
+                padding: 15px;
+                font-size: 1em;
+            }
+
+            .question-text {
+                font-size: 1.2em;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn {
+                width: 100%;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="game-container">
+        
+        <!-- ==================================== -->
+        <!-- 1. ЭКРАН ПРИВЕТСТВИЯ (WELCOME SCREEN) -->
+        <!-- ==================================== -->
+        <div id="welcome-screen" class="screen active">
+            <h1>🧠 Брейн-ринг по «Шинели»</h1>
+            <p><strong>Тема:</strong> Н.В. Гоголь «Шинель». Викторина для подростков 15 лет.</p>
+            <p>Соберите свою команду и рискните, чтобы победить!</p>
+            
+            <div class="team-input-group">
+                <div>
+                    <label for="team1-name">Название Команды 1 (по умолчанию: Команда А)</label>
+                    <input type="text" id="team1-name" placeholder="Введите имя команды 1">
+                </div>
+                <div>
+                    <label for="team2-name">Название Команды 2 (по умолчанию: Команда Б)</label>
+                    <input type="text" id="team2-name" placeholder="Введите имя команды 2">
+                </div>
+            </div>
+            
+            <button class="btn btn-secondary" id="start-game-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l14 9-14 9V3z"/></svg>
+                Начать Игру
+            </button>
+        </div>
+
+        <!-- ==================================== -->
+        <!-- 2. ИГРОВОЙ ЭКРАН (GAME SCREEN) -->
+        <!-- ==================================== -->
+        <div id="game-screen" class="screen">
+            
+            <!-- Инфо о счете -->
+            <div class="scores-list" id="current-scores">
+                <!-- Сюда будут вставляться счета команд -->
+            </div>
+
+            <!-- Инфо о текущем ходе -->
+            <div class="turn-info">
+                Ход команды: <span id="current-team-name">Команда А</span>
+            </div>
+
+            <!-- Выбор уровня сложности -->
+            <div class="level-selection" id="level-selection-container">
+                <h2>Выберите уровень риска:</h2>
+                <!-- Уровни будут генерироваться JS -->
+            </div>
+
+            <!-- Контейнер для вопроса и ответов -->
+            <div class="question-container" id="question-area">
+                <p id="question-level-info" style="font-style: italic; color: var(--color-primary);"></p>
+                <p class="question-text" id="question-text"></p>
+                <div class="options-grid" id="options-grid">
+                    <!-- Кнопки ответов будут генерироваться JS -->
+                </div>
+                
+                <!-- Область для мгновенной обратной связи -->
+                <div id="feedback-message" style="margin-top: 20px; font-size: 1.5em; font-weight: bold;"></div>
+                
+                <button class="btn btn-secondary" id="next-turn-btn" style="margin-top: 25px; display: none;">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L20 7v10l-8 5-8-5V7l8-5z"/><path d="M12 12L12 12"/></svg>
+                    Перейти к следующему ходу
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================================== -->
+        <!-- 3. ЭКРАН РЕЗУЛЬТАТОВ (RESULTS SCREEN) -->
+        <!-- ==================================== -->
+        <div id="results-screen" class="screen">
+            <h1 class="final-message" id="final-praise"></h1>
+            <h2>🏆 Итоговые результаты:</h2>
+            <ul id="final-scores">
+                <!-- Сюда будут вставляться результаты -->
+            </ul>
+
+            <button class="btn btn-primary" id="play-again-btn">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6"/><path d="M21.5 2a10 10 0 1 0 0 20"/></svg>
+                Сыграть Снова
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // ====================================
+        // БАЗОВЫЕ ДАННЫЕ И СОСТОЯНИЕ ИГРЫ
+        // ====================================
+
+        const GAME_DATA = {
+            levels: {
+                easy: { name: 'Лёгкий', points: 10, count: 5, color: 'var(--color-secondary)', emoji: '⭐' },
+                medium: { name: 'Средний', points: 20, count: 5, color: 'var(--color-accent)', emoji: '⚡' },
+                hard: { name: 'Сложный', points: 30, count: 5, color: '#E74C3C', emoji: '🔥' },
+            },
+            questions: [
+                // Лёгкий (10 баллов)
+                { level: 'easy', q: 'Как звали главного героя в повести Гоголя "Шинель"?', options: ['Акакий Акакиевич Башмачкин', 'Петр Петрович Петров', 'Иван Иванович Иванов', 'Семен Семенович Семенов'], correct: 0 },
+                { level: 'easy', q: 'Какую должность занимал Акакий Акакиевич?', options: ['Министр', 'Титулярный советник', 'Генерал', 'Губернатор'], correct: 1 },
+                { level: 'easy', q: 'Что стало главной мечтой Акакия Акакиевича?', options: ['Купить новую шинель', 'Получить повышение', 'Жениться', 'Выиграть в лотерею'], correct: 0 },
+                { level: 'easy', q: 'Какой предмет украли у Акакия Акакиевича?', options: ['Шинель', 'Собаку', 'Кота', 'Шапку'], correct: 0 },
+                { level: 'easy', q: 'В каком городе происходит действие повести?', options: ['Москва', 'Киев', 'Санкт-Петербург', 'Новгород'], correct: 2 },
+                
+                // Средний (20 баллов)
+                { level: 'medium', q: 'Сколько примерно стоила новая шинель?', options: ['50 рублей', '100 рублей', '150 рублей', '200 рублей'], correct: 2 },
+                { level: 'medium', q: 'Как звали значительное лицо, к которому обратился Башмачкин?', options: ['Его превосходительство', 'Его сиятельство', 'Его благородие', 'Его высочество'], correct: 0 },
+                { level: 'medium', q: 'Какова основная причина, по которой Акакий Акакиевич решил сшить новую шинель?', options: ['Старая шинель стала совсем непригодна', 'Он получил большое наследство', 'Он хотел впечатлить коллег', 'Это было требование начальства'], correct: 0 },
+                { level: 'medium', q: 'Кем по профессии был Петрович, который шил новую шинель?', options: ['Портной', 'Сапожник', 'Кузнец', 'Плотник'], correct: 0 },
+                { level: 'medium', q: 'Куда Башмачкин был приглашен на вечер после покупки новой шинели?', options: ['К начальнику отделения', 'К Значительному лицу', 'К частному приставу', 'К коллеге по работе'], correct: 3 },
+
+                // Сложный (30 баллов)
+                { level: 'hard', q: 'У какого моста появляется призрак, который крадет шинели?', options: ['Аничков мост', 'Троицкий мост', 'Калинкин мост', 'Дворцовый мост'], correct: 2 },
+                { level: 'hard', q: 'Какой мотив заставляет призрак Башмачкина красть шинели?', options: ['Месть за украденную шинель', 'Он просто мстит всем', 'Ему холодно', 'Он выполняет приказ'], correct: 0 },
+                { level: 'hard', q: 'В какой день Башмачкин впервые надел новую шинель?', options: ['На следующий день после покупки', 'На праздник', 'В день получения аванса', 'Он не надевал ее'], correct: 0 },
+                { level: 'hard', q: 'Что произошло со Значительным лицом после встречи с призраком?', options: ['Он заболел', 'Он стал добрее', 'Он получил повышение', 'Он уехал из города'], correct: 1 },
+                { level: 'hard', q: 'Какой чин был у Значительного лица?', options: ['Тайный советник', 'Надворный советник', 'Действительный статский советник', 'Коллежский советник'], correct: 2 },
+            ],
+        };
+
+        let gameState = {
+            teams: [],
+            currentTeamIndex: 0,
+            availableQuestions: {}, // Объект для отслеживания оставшихся вопросов по уровням
+            totalQuestions: 0,
+            questionsAnswered: 0,
+            currentQuestion: null,
+            currentLevel: null,
+        };
+
+        // ====================================
+        // ЭЛЕМЕНТЫ DOM
+        // ====================================
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const startGameBtn = document.getElementById('start-game-btn');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        const nextTurnBtn = document.getElementById('next-turn-btn');
+        const team1NameInput = document.getElementById('team1-name');
+        const team2NameInput = document.getElementById('team2-name');
+        const currentTeamNameSpan = document.getElementById('current-team-name');
+        const currentScoresDiv = document.getElementById('current-scores');
+        const levelSelectionContainer = document.getElementById('level-selection-container');
+        const questionArea = document.getElementById('question-area');
+        const questionLevelInfo = document.getElementById('question-level-info');
+        const questionText = document.getElementById('question-text');
+        const optionsGrid = document.getElementById('options-grid');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const finalPraiseH1 = document.getElementById('final-praise');
+        const finalScoresUl = document.getElementById('final-scores');
+        
+        // ====================================
+        // АУДИО (Встроенные данные URI)
+        // Использование простого beep-звука для корректного ответа и фанфар для финала.
+        // Это простые placeholder-звуки, так как внешние библиотеки запрещены.
+        // Используется максимально совместимый формат - Base64 Data URI для коротких WAV-файлов.
+        // Data URI для короткого "success" beep (44.1kHz, 16bit mono, 0.5s)
+        const AUDIO_CORRECT = 'data:audio/wav;base64,UklGRl9vT1JXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAAABkYXRhWJgCgABeAAACAAoK'; 
+        // Data URI для коротких "fanfare" (примерно 1 секунда, более сложный звук)
+        const AUDIO_FANFARE = 'data:audio/wav;base64,UklGRl4aP1JXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAAABkYXRh8po+DwY4b3E/m9xP27m0p+H2T1H+v0xT4r9DTrG1eA=='; 
+        
+        const audioCorrect = new Audio(AUDIO_CORRECT);
+        const audioFanfare = new Audio(AUDIO_FANFARE);
+
+        /**
+         * Переключает отображение экранов с плавным переходом.
+         * @param {string} showId ID экрана, который нужно показать.
+         */
+        function switchScreen(showId) {
+            const screens = [welcomeScreen, gameScreen, resultsScreen];
+            screens.forEach(screen => {
+                if (screen.id === showId) {
+                    screen.classList.add('active');
+                } else {
+                    screen.classList.remove('active');
+                }
+            });
+        }
+
+        /**
+         * Инициализирует состояние игры, команды и вопросы.
+         */
+        function initializeGame() {
+            // 1. Инициализация команд
+            const team1Name = team1NameInput.value.trim() || 'Команда А';
+            const team2Name = team2NameInput.value.trim() || 'Команда Б';
+
+            gameState.teams = [
+                { name: team1Name, score: 0, emoji: '🔵' },
+                { name: team2Name, score: 0, emoji: '🔴' }
+            ];
+            
+            gameState.currentTeamIndex = 0;
+            gameState.questionsAnswered = 0;
+            gameState.totalQuestions = GAME_DATA.questions.length;
+
+            // 2. Инициализация доступных вопросов
+            gameState.availableQuestions = { easy: [], medium: [], hard: [] };
+            GAME_DATA.questions.forEach(q => {
+                gameState.availableQuestions[q.level].push(q);
+            });
+
+            // 3. Переход на игровой экран
+            switchScreen('game-screen');
+            updateGameUI();
+        }
+        
+        /**
+         * Обновляет интерфейс игры: отображение счета, текущего хода и доступных уровней.
+         */
+        function updateGameUI() {
+            // Обновление счета
+            currentScoresDiv.innerHTML = gameState.teams.map((team, index) => `
+                <div class="score-item ${index === gameState.currentTeamIndex ? 'active-team' : ''}">
+                    ${team.emoji} ${team.name}: <strong>${team.score}</strong> баллов
+                </div>
+            `).join('');
+
+            // Обновление текущего хода
+            currentTeamNameSpan.textContent = gameState.teams[gameState.currentTeamIndex].name;
+
+            // Проверка окончания игры
+            if (gameState.questionsAnswered >= gameState.totalQuestions) {
+                showResults();
+                return;
+            }
+
+            // Обновление доступных уровней
+            levelSelectionContainer.innerHTML = '<h2>Выберите уровень риска:</h2>';
+            let allLevelsUsed = true;
+            
+            Object.keys(GAME_DATA.levels).forEach(levelKey => {
+                const levelData = GAME_DATA.levels[levelKey];
+                const remainingQuestions = gameState.availableQuestions[levelKey].length;
+                const totalQuestionsForLevel = levelData.count;
+
+                const btn = document.createElement('button');
+                btn.className = `btn level-btn ${levelKey}`;
+                btn.innerHTML = `${levelData.emoji} ${levelData.name} (${remainingQuestions}/${totalQuestionsForLevel}) - ${levelData.points} баллов`;
+                btn.disabled = remainingQuestions === 0;
+                
+                if (remainingQuestions > 0) {
+                    allLevelsUsed = false;
+                    btn.onclick = () => selectLevel(levelKey);
+                }
+                
+                levelSelectionContainer.appendChild(btn);
+            });
+            
+            // Если все уровни использованы (но вопросыAnswered < totalQuestions) - это ошибка, но лучше проверить еще раз.
+            if (allLevelsUsed) {
+                 showResults();
+            }
+
+            // Скрытие области вопроса
+            questionArea.classList.remove('active');
+            nextTurnBtn.style.display = 'none';
+        }
+
+        /**
+         * Обрабатывает выбор уровня сложности и показывает соответствующий вопрос.
+         * @param {string} levelKey Ключ уровня (easy, medium, hard).
+         */
+        function selectLevel(levelKey) {
+            gameState.currentLevel = levelKey;
+            
+            const questions = gameState.availableQuestions[levelKey];
+            if (questions.length === 0) return;
+
+            // Выбираем случайный вопрос из доступных
+            const randomIndex = Math.floor(Math.random() * questions.length);
+            gameState.currentQuestion = questions.splice(randomIndex, 1)[0];
+            
+            // Скрываем выбор уровней, показываем вопрос
+            levelSelectionContainer.style.display = 'none';
+            questionArea.classList.add('active');
+            
+            displayQuestion();
+        }
+
+        /**
+         * Отображает текущий вопрос и варианты ответов.
+         */
+        function displayQuestion() {
+            const currentQ = gameState.currentQuestion;
+            const levelData = GAME_DATA.levels[gameState.currentLevel];
+
+            questionLevelInfo.textContent = `Уровень: ${levelData.name} (${levelData.points} баллов) ${levelData.emoji}`;
+            questionText.textContent = currentQ.q;
+            optionsGrid.innerHTML = '';
+            feedbackMessage.textContent = ''; // Очистка обратной связи
+
+            currentQ.options.forEach((optionText, index) => {
+                const optionBtn = document.createElement('button');
+                optionBtn.className = 'btn option-btn';
+                optionBtn.textContent = optionText;
+                optionBtn.onclick = () => handleAnswer(index, optionBtn);
+                optionsGrid.appendChild(optionBtn);
+            });
+        }
+        
+        /**
+         * Обрабатывает выбор ответа пользователем.
+         * @param {number} selectedIndex Индекс выбранного ответа.
+         * @param {HTMLElement} selectedBtn Кнопка, на которую нажал пользователь.
+         */
+        function handleAnswer(selectedIndex, selectedBtn) {
+            const currentQ = gameState.currentQuestion;
+            const isCorrect = selectedIndex === currentQ.correct;
+            const currentTeam = gameState.teams[gameState.currentTeamIndex];
+            const points = GAME_DATA.levels[gameState.currentLevel].points;
+
+            // Деактивация всех кнопок после ответа
+            Array.from(optionsGrid.children).forEach(btn => btn.disabled = true);
+            
+            // Подсветка правильного и неправильного ответа
+            Array.from(optionsGrid.children).forEach((btn, index) => {
+                if (index === currentQ.correct) {
+                    btn.classList.add('correct');
+                } else if (index === selectedIndex) {
+                    btn.classList.add('wrong');
+                }
+            });
+
+            if (isCorrect) {
+                currentTeam.score += points;
+                feedbackMessage.innerHTML = `✅ ${currentTeam.name} получает ${points} баллов! Отличная работа!`;
+                audioCorrect.play();
+                createConfetti();
+            } else {
+                feedbackMessage.innerHTML = `❌ Неверный ответ. Правильный ответ: <strong>${currentQ.options[currentQ.correct]}</strong>. Баллы не начислены.`;
+            }
+
+            gameState.questionsAnswered++;
+            nextTurnBtn.style.display = 'inline-flex';
+        }
+
+        /**
+         * Переход к следующему ходу/команде.
+         */
+        function nextTurn() {
+            // Переход к следующей команде
+            gameState.currentTeamIndex = (gameState.currentTeamIndex + 1) % gameState.teams.length;
+            
+            // Сброс состояния для следующего хода
+            nextTurnBtn.style.display = 'none';
+            questionArea.classList.remove('active');
+            levelSelectionContainer.style.display = 'flex'; // Показываем выбор уровней
+            
+            // Обновляем UI
+            updateGameUI();
+        }
+
+        /**
+         * Отображение финального экрана и результатов.
+         */
+        function showResults() {
+            // Сортировка команд по убыванию счета
+            const sortedTeams = [...gameState.teams].sort((a, b) => b.score - a.score);
+
+            const winner = sortedTeams[0];
+            let praiseMessage = '';
+            
+            if (sortedTeams.length > 1 && sortedTeams[0].score > sortedTeams[1].score) {
+                praiseMessage = `🎉 ${winner.name}, вы - победители! Вы набрали ${winner.score} баллов!`;
+                audioFanfare.play();
+                createConfetti(100); // Больше конфетти для финала
+            } else if (sortedTeams.length > 1 && sortedTeams[0].score === sortedTeams[1].score) {
+                praiseMessage = `🤝 Ничья! Поздравляем обе команды!`;
+            } else {
+                praiseMessage = `🌟 Отличная работа! Высокий результат!`;
+            }
+            
+            finalPraiseH1.textContent = praiseMessage;
+            
+            finalScoresUl.innerHTML = sortedTeams.map(team => `
+                <li>
+                    <span>${team.emoji} ${team.name}</span>
+                    <span>${team.score} баллов</span>
+                </li>
+            `).join('');
+
+            switchScreen('results-screen');
+        }
+
+        /**
+         * Запускает анимацию конфетти.
+         * @param {number} count Количество частиц конфетти.
+         */
+        function createConfetti(count = 30) {
+            const colors = ['#f44336', '#e91e63', '#9c27b0', '#673ab7', '#3f51b5', '#2196f3', '#03a9f4', '#00bcd4', '#009688', '#4caf50', '#8bc34a', '#cddc39', '#ffeb3b', '#ffc107', '#ff9800', '#ff5722', '#795548'];
+            const container = document.getElementById('game-container');
+            
+            for (let i = 0; i < count; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                
+                // Случайные цвета, позиция и размер
+                confetti.style.setProperty('--color', colors[Math.floor(Math.random() * colors.length)]);
+                confetti.style.setProperty('--top', `${Math.random() * 50}%`);
+                confetti.style.setProperty('--left', `${Math.random() * 100}%`);
+                confetti.style.setProperty('--rotate', `${Math.random() * 360}deg`);
+                confetti.style.setProperty('--scale', `${Math.random() * 0.5 + 0.5}`);
+                
+                container.appendChild(confetti);
+
+                // Удаление элемента через 3 секунды после завершения анимации
+                setTimeout(() => confetti.remove(), 3000);
+            }
+        }
+
+        // ====================================
+        // ОБРАБОТЧИКИ СОБЫТИЙ
+        // ====================================
+        startGameBtn.addEventListener('click', initializeGame);
+        nextTurnBtn.addEventListener('click', nextTurn);
+        
+        playAgainBtn.addEventListener('click', () => {
+            // Сброс ввода имен команд
+            team1NameInput.value = '';
+            team2NameInput.value = '';
+            // Возврат к начальному экрану
+            switchScreen('welcome-screen');
+        });
+
+        // Запуск приложения при загрузке
+        window.onload = function() {
+            switchScreen('welcome-screen');
+        };
+
+    </script>
+
+</body>
+</html>
